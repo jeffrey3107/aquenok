@@ -5,17 +5,20 @@ import { motion, AnimatePresence } from 'framer-motion'
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/blog', label: 'Blog' },
+  { to: '/capabilities', label: 'Capabilities' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/insights', label: 'Insights' },
+  { to: '/careers', label: 'Careers' },
 ]
 
 function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5 group">
-      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-primary to-pink-accent flex items-center justify-center shadow-lg shadow-purple-primary/30 group-hover:shadow-purple-primary/50 transition-shadow">
+      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-primary to-cyan-accent flex items-center justify-center shadow-lg shadow-purple-primary/30 group-hover:shadow-purple-primary/50 transition-shadow">
         <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
-          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="white" opacity="0.95"/>
-          <polygon points="16,8 23,12 23,20 16,24 9,20 9,12" fill="#030014" opacity="0.35"/>
+          <polygon points="16,3 28,9 28,23 16,29 4,23 4,9" fill="white" opacity="0.95"/>
+          <polygon points="16,10 22,13.5 22,20.5 16,24 10,20.5 10,13.5" fill="#030014" opacity="0.4"/>
+          <circle cx="16" cy="16" r="2.5" fill="white" opacity="0.9"/>
         </svg>
       </div>
       <span className="font-heading font-semibold text-[17px] tracking-tight text-white">Aquenok</span>
@@ -50,15 +53,14 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         <Logo />
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {NAV_LINKS.map(({ to, label }) => {
             const active = location.pathname === to
             return (
               <Link
                 key={to}
                 to={to}
-                className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
                   active ? 'text-white' : 'text-white/50 hover:text-white/90'
                 }`}
               >
@@ -75,23 +77,18 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link to="#" className="text-sm text-white/50 hover:text-white transition-colors">
-            Sign in
-          </Link>
+        <div className="hidden lg:flex items-center gap-3">
           <Link
-            to="#"
-            className="text-sm px-4 py-2 rounded-xl bg-purple-primary hover:bg-purple-dark transition-all duration-200 font-medium shadow-lg shadow-purple-primary/20 hover:shadow-purple-primary/40 hover:-translate-y-px"
+            to="/contact"
+            className="text-sm px-5 py-2 rounded-xl bg-purple-primary hover:bg-purple-dark transition-all duration-200 font-medium shadow-lg shadow-purple-primary/20 hover:shadow-purple-primary/40 hover:-translate-y-px"
           >
-            Get Started →
+            Start a Project →
           </Link>
         </div>
 
-        {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg glass glow-border text-white/60 hover:text-white"
+          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg glass glow-border text-white/60 hover:text-white"
           aria-label="Toggle menu"
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -111,7 +108,6 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -119,7 +115,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden border-t border-white/[0.06] overflow-hidden"
+            className="lg:hidden border-t border-white/[0.06] overflow-hidden"
           >
             <div className="px-6 py-5 flex flex-col gap-1 bg-space/95 backdrop-blur-2xl">
               {NAV_LINKS.map(({ to, label }) => (
@@ -135,12 +131,12 @@ export default function Navbar() {
                   {label}
                 </Link>
               ))}
-              <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-col gap-2">
-                <Link to="#" className="px-3 py-2.5 text-sm text-white/60 hover:text-white rounded-lg hover:bg-white/[0.04] transition-colors">
-                  Sign in
-                </Link>
-                <Link to="#" className="px-3 py-2.5 text-sm font-medium bg-purple-primary hover:bg-purple-dark rounded-lg text-center transition-colors">
-                  Get Started
+              <div className="mt-3 pt-3 border-t border-white/[0.06]">
+                <Link
+                  to="/contact"
+                  className="block px-3 py-2.5 text-sm font-medium bg-purple-primary hover:bg-purple-dark rounded-lg text-center transition-colors"
+                >
+                  Start a Project →
                 </Link>
               </div>
             </div>

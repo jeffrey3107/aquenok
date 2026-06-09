@@ -4,8 +4,11 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import About from './pages/About'
-import Pricing from './pages/Pricing'
-import Blog from './pages/Blog'
+import Capabilities from './pages/Capabilities'
+import Projects from './pages/Projects'
+import Insights from './pages/Insights'
+import Careers from './pages/Careers'
+import Contact from './pages/Contact'
 
 function PageWrapper({ children }) {
   return (
@@ -27,8 +30,11 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
         <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
-        <Route path="/pricing" element={<PageWrapper><Pricing /></PageWrapper>} />
-        <Route path="/blog" element={<PageWrapper><Blog /></PageWrapper>} />
+        <Route path="/capabilities" element={<PageWrapper><Capabilities /></PageWrapper>} />
+        <Route path="/projects" element={<PageWrapper><Projects /></PageWrapper>} />
+        <Route path="/insights" element={<PageWrapper><Insights /></PageWrapper>} />
+        <Route path="/careers" element={<PageWrapper><Careers /></PageWrapper>} />
+        <Route path="/contact" element={<PageWrapper><Contact /></PageWrapper>} />
       </Routes>
     </AnimatePresence>
   )

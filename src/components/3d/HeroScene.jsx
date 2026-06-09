@@ -1,122 +1,108 @@
-import { useRef, Suspense } from 'react'
+import { useRef, useMemo, Suspense } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Stars, Float, MeshDistortMaterial } from '@react-three/drei'
+import { Float, Stars, Line } from '@react-three/drei'
+import * as THREE from 'three'
 
-function PrimaryOrb() {
-  const ref = useRef()
-  useFrame((state) => {
-    ref.current.rotation.x = state.clock.elapsedTime * 0.09
-    ref.current.rotation.y = state.clock.elapsedTime * 0.13
-  })
-  return (
-    <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.7}>
-      <mesh ref={ref} position={[2.8, 0.2, -1.5]}>
-        <sphereGeometry args={[2.2, 64, 64]} />
-        <MeshDistortMaterial
-          color="#5b21b6"
-          distort={0.38}
-          speed={2.8}
-          roughness={0.05}
-          metalness={0.92}
-          emissive="#3b0764"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-    </Float>
+function latLngToVec3(lat, lng, r = 1) {
+  const phi = (90 - lat) * (Math.PI / 180)
+  const theta = (lng + 180) * (Math.PI / 180)
+  return new THREE.Vector3(
+    -r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta)
   )
 }
 
-function SecondaryOrb() {
-  const ref = useRef()
-  useFrame((state) => {
-    ref.current.rotation.x = -state.clock.elapsedTime * 0.07
-    ref.current.rotation.z = state.clock.elapsedTime * 0.05
-  })
-  return (
-    <Float speed={2.2} rotationIntensity={0.6} floatIntensity={1.2}>
-      <mesh ref={ref} position={[-1.2, -2.2, -3]}>
-        <sphereGeometry args={[0.9, 48, 48]} />
-        <MeshDistortMaterial
-          color="#be185d"
-          distort={0.55}
-          speed={4}
-          roughness={0}
-          metalness={1}
-          emissive="#9d174d"
-          emissiveIntensity={0.4}
-        />
-      </mesh>
-    </Float>
-  )
-}
+const CITY_COORDS = [
+  [51.5, -0.1],    // London
+  [40.7, -74.0],   // New York
+  [25.2, 55.3],    // Dubai
+  [1.35, 103.8],   // Singapore
+  [35.7, 139.7],   // Tokyo
+  [-33.9, 18.4],   // Cape Town
+  [48.8, 2.35],    // Paris
+  [-23.5, -46.6],  // São Paulo
+  [55.75, 37.6],   // Moscow
+  [28.6, 77.2],    // Delhi
+  [31.2, 121.5],   // Shanghai
+  [59.9, 10.75],   // Oslo
+  [-37.8, 144.9],  // Melbourne
+  [43.7, -79.4],   // Toronto
+  [6.5, 3.4],      // Lagos
+]
 
-function AccentOrbs() {
-  const configs = [
-    { pos: [-3.8, 2.8, -4], color: '#7c3aed', speed: 2.8, size: 0.22 },
-    { pos: [5.2, -1.8, -5], color: '#0891b2', speed: 3.6, size: 0.18 },
-    { pos: [-0.5, -3.5, -2.5], color: '#a78bfa', speed: 2.1, size: 0.28 },
-    { pos: [4.2, 3.2, -6], color: '#ec4899', speed: 4.2, size: 0.15 },
-    { pos: [-4.5, -0.8, -5], color: '#6d28d9', speed: 3.0, size: 0.2 },
-  ]
+const CONNECTIONS = [
+  [0, 1], [0, 6], [0, 2], [1, 7], [1, 13],
+  [2, 3], [2, 9], [3, 4], [3, 10], [4, 11],
+  [5, 2], [6, 8], [8, 10], [10, 3], [11, 4],
+  [12, 3], [12, 4], [13, 7], [14, 5], [0, 14],
+]
+
+function Globe() {
+  const groupRef = useRef()
+  const nodes = useMemo(() => CITY_COORDS.map(([lat, lng]) => latLngToVec3(lat, lng)), [])
+
+  useFrame((_, delta) => {
+    groupRef.current.rotation.y += delta * 0.07
+  })
+
+  const lines = useMemo(() => {
+    return CONNECTIONS.map(([a, b]) => {
+      const start = nodes[a].clone().multiplyScalar(1.01)
+      const end = nodes[b].clone().multiplyScalar(1.01)
+      const mid = start.clone().add(end).normalize().multiplyScalar(1.3)
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
+      return curve.getPoints(28).map(p => [p.x, p.y, p.z])
+    })
+  }, [nodes])
+
   return (
-    <>
-      {configs.map((c, i) => (
-        <Float key={i} speed={c.speed} rotationIntensity={2} floatIntensity={1.8}>
-          <mesh position={c.pos}>
-            <sphereGeometry args={[c.size, 24, 24]} />
-            <MeshDistortMaterial
-              color={c.color}
-              distort={0.7}
-              speed={5}
-              roughness={0}
-              metalness={1}
-            />
-          </mesh>
-        </Float>
+    <group ref={groupRef}>
+      <mesh>
+        <sphereGeometry args={[1.14, 48, 48]} />
+        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.022} side={THREE.BackSide} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.99, 48, 48]} />
+        <meshStandardMaterial color="#06031a" transparent opacity={0.9} roughness={1} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[1.005, 36, 36]} />
+        <meshBasicMaterial color="#8b5cf6" wireframe transparent opacity={0.1} />
+      </mesh>
+      {nodes.map((pos, i) => (
+        <mesh key={i} position={pos.toArray()}>
+          <sphereGeometry args={[0.016, 8, 8]} />
+          <meshBasicMaterial
+            color={i % 3 === 0 ? '#ec4899' : i % 3 === 1 ? '#a78bfa' : '#06b6d4'}
+          />
+        </mesh>
       ))}
-    </>
-  )
-}
-
-function OrbitalRing({ position, rotation, color, opacity, radius }) {
-  const ref = useRef()
-  useFrame((state) => {
-    ref.current.rotation.z = rotation[2] + state.clock.elapsedTime * 0.04
-    ref.current.rotation.y = rotation[1] + state.clock.elapsedTime * 0.02
-  })
-  return (
-    <mesh ref={ref} position={position} rotation={rotation}>
-      <torusGeometry args={[radius, 0.012, 16, 140]} />
-      <meshBasicMaterial color={color} transparent opacity={opacity} />
-    </mesh>
+      {lines.map((pts, i) => (
+        <Line
+          key={i}
+          points={pts}
+          color="#8b5cf6"
+          lineWidth={0.6}
+          transparent
+          opacity={0.22}
+        />
+      ))}
+    </group>
   )
 }
 
 function Scene() {
   return (
     <>
-      <ambientLight intensity={0.12} />
-      <pointLight position={[10, 10, 5]} intensity={2.5} color="#8b5cf6" />
-      <pointLight position={[-8, -6, -8]} intensity={1.2} color="#ec4899" />
-      <pointLight position={[0, 12, 2]} intensity={0.6} color="#c4b5fd" />
-      <Stars radius={90} depth={70} count={5000} factor={3.5} fade speed={0.4} />
-      <PrimaryOrb />
-      <SecondaryOrb />
-      <AccentOrbs />
-      <OrbitalRing
-        position={[2.8, 0.2, -1.5]}
-        rotation={[Math.PI / 3.5, 0, 0]}
-        color="#8b5cf6"
-        opacity={0.22}
-        radius={3.6}
-      />
-      <OrbitalRing
-        position={[2.8, 0.2, -1.5]}
-        rotation={[Math.PI / 5, Math.PI / 4, 0.3]}
-        color="#ec4899"
-        opacity={0.12}
-        radius={4.2}
-      />
+      <ambientLight intensity={0.5} />
+      <pointLight position={[4, 3, 4]} intensity={1.4} color="#8b5cf6" />
+      <pointLight position={[-3, -2, -3]} intensity={0.7} color="#ec4899" />
+      <pointLight position={[0, 4, -4]} intensity={0.5} color="#06b6d4" />
+      <Stars radius={80} depth={60} count={2800} factor={2.5} saturation={0.4} fade />
+      <Float speed={1.0} rotationIntensity={0.06} floatIntensity={0.25}>
+        <Globe />
+      </Float>
     </>
   )
 }
@@ -124,7 +110,7 @@ function Scene() {
 export default function HeroScene() {
   return (
     <Canvas
-      camera={{ position: [0, 0, 10], fov: 52 }}
+      camera={{ position: [0, 0, 2.9], fov: 44 }}
       gl={{ antialias: true, alpha: true }}
       style={{ background: 'transparent' }}
       dpr={[1, 1.5]}
